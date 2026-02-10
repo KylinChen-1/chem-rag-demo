@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LightRAG + GPT5 问答台</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header>
+        <h1>LightRAG + GPT5 问答台</h1>
+        <p>数据源由 RAG_STORAGE_DIR 指定 · 模式可选 mix / local / global / hybrid</p>
+      </header>
+
+      <main>
+        <form id="qa-form">
+          <label for="question">请输入问题：</label>
+          <textarea id="question" name="question" rows="5" placeholder="例如：实验 4 的最优催化剂是什么？" required></textarea>
+
+          <label for="mode">查询模式：</label>
+          <select id="mode" name="mode">
+            <option value="mix" selected>mix（实体+关系+向量）</option>
+            <option value="local">local（仅图谱）</option>
+            <option value="global">global（全局图谱）</option>
+            <option value="hybrid">hybrid（混合）</option>
+            <option value="naive">naive（仅向量）</option>
+          </select>
+
+          <button type="submit">开始检索</button>
+        </form>
+
+        <section id="result-panel">
+          <div id="loading" hidden>正在召唤 GPT5，请稍候...</div>
+          <article id="answer"></article>
+        </section>
+      </main>
+
+      <footer>
+        <small>需要提前设置 OPENAI_API_KEY 环境变量 · 启动命令见 README</small>
+      </footer>
+    </div>
+
+    <script>
+      const form = document.getElementById("qa-form");
+      const questionInput = document.getElementById("question");
+      const modeSelect = document.getElementById("mode");
+      const loading = document.getElementById("loading");
+      const answer = document.getElementById("answer");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const question = questionInput.value.trim();
+        if (!question) {
+          return;
+        }
+
+        loading.hidden = false;
+        answer.textContent = "";
+
+        try {
+          const resp = await fetch("/ask", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ question, mode: modeSelect.value }),
+          });
+
+          if (!resp.ok) {
+            const errorPayload = await resp.json();
+            throw new Error(errorPayload.detail || "服务端错误");
+          }
+
+          const data = await resp.json();
+          answer.textContent = data.answer || "未获得答案";
+        } catch (err) {
+          answer.textContent = `❌ ${err.message}`;
+        } finally {
+          loading.hidden = true;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+# Bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+
+# Env and secrets
+.env
+.env.local
+*.pem
+
+# Output and logs
+output/
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large / generated data (keep only samples in data/)
+rag_storage/
+archive/
+optimized_mineru_results/
